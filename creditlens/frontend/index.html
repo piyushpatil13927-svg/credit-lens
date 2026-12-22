@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A clearer view of your business cash flow. Review statements, trace unusual transactions and compare periods in one workspace.">
+  <title>CreditLens · Statement workspace</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <aside class="sidebar" id="workspace-sidebar">
+    <a class="brand" href="/" aria-label="CreditLens overview"><span class="brand-mark">c<span></span></span>CreditLens<span class="brand-dot">.</span></a>
+    <div class="workspace-label">YOUR WORKSPACE</div>
+    <nav aria-label="Workspace">
+      <button class="nav-item active" data-view="overview"><span data-icon="grid"></span>Overview</button>
+      <button class="nav-item" data-view="cashflow"><span data-icon="chart"></span>Cash flow</button>
+      <button class="nav-item" data-view="transactions"><span data-icon="list"></span>Transactions</button>
+      <button class="nav-item" data-view="anomalies"><span data-icon="flag"></span>Review queue<span id="flag-count" class="nav-count">0</span></button>
+      <button class="nav-item" data-view="compare"><span data-icon="compare"></span>Compare statements</button>
+      <button class="nav-item" data-view="scenario"><span data-icon="calculator"></span>Repayment scenario</button>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <button class="nav-item" data-view="library"><span data-icon="folder"></span>Statement library</button>
+    <button class="nav-item" id="methodology-button"><span data-icon="book"></span>How it works</button>
+    <div class="sidebar-bottom"><span class="privacy-icon" data-icon="shield"></span><strong>Your data, your workspace</strong><p>Records stay on this server and expire after 24 hours. Delete them anytime.</p><span class="version">CREDITLENS / 2.0</span></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" id="sidebar-toggle" aria-controls="workspace-sidebar" aria-expanded="true" aria-label="Collapse sidebar">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/><path class="chevron" d="m16 9-3 3 3 3"/>
+        </svg>
+      </button>
+      <span class="topbar-title">Statement workspace <span class="slash">/</span> <span id="breadcrumb">Overview</span></span>
+      <div class="topbar-actions"><span class="local-label"><span></span>Local-first analysis</span><button class="avatar" aria-label="Current workspace">CL</button></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="page-header">
+        <div><div class="eyebrow">MAKE EVERY NUMBER EXPLAINABLE</div><h1 id="page-title">A clearer financial picture.</h1><p id="page-description">From statement to insight, with the evidence in view.</p></div>
+        <div class="header-actions"><button class="button secondary" id="sample-button"><span data-icon="play"></span>Try sample</button><button class="button primary" id="import-button"><span data-icon="plus"></span>Import statement</button></div>
+      </div>
+      <div id="alert" class="notice hidden" role="status" aria-live="polite"></div>
+      <div id="statement-bar" class="statement-bar hidden">
+        <div class="statement-selector"><span data-icon="file"></span><label for="active-statement" class="sr-only">Active statement</label><select id="active-statement"></select><span id="sample-badge" class="badge hidden">SAMPLE DATA</span></div>
+        <div class="statement-meta"><span id="statement-period"></span><button class="text-button" id="export-button"><span data-icon="download"></span>Export JSON</button><button class="text-button" id="print-button"><span data-icon="print"></span>Print report</button></div>
+      </div>
+      <div id="content" aria-live="polite"></div>
+      <footer class="footer"><span>Clarity starts with the source.</span><span>Exploratory analysis · Human review required</span></footer>
+    </main>
+  </div>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <div class="dialog-heading"><div><span class="eyebrow">BRING YOUR OWN DATA</span><h2 id="import-title">Import a statement</h2></div><button type="button" class="icon-button" data-close="import-dialog" aria-label="Close import"><span data-icon="close"></span></button></div>
+      <p class="muted">One CSV powers every view. Calculations run on this server; no third-party service is needed.</p>
+      <label class="field">Company or statement name<input name="company" id="company-input" required maxlength="120" placeholder="e.g. Acme Studio · Q2 2026" autocomplete="organization"></label>
+      <div class="form-row"><label class="field">Currency<select name="currency"><option value="INR">INR · Indian rupee</option><option value="USD">USD · US dollar</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · British pound</option></select></label><label class="field">Non-ISO date order<select name="date_order"><option value="DMY">Day / month / year</option><option value="MDY">Month / day / year</option></select></label></div>
+      <label class="dropzone" id="dropzone"><span data-icon="upload"></span><strong id="file-label">Choose or drop a CSV file</strong><span>UTF-8 CSV · up to 5 MB · 20,000 rows</span><input type="file" id="statement-file" name="file" accept=".csv,text/csv" required></label>
+      <div class="format-note"><strong>A simple format is enough.</strong><p>Use date + amount (positive inflow, negative outflow), amount + credit/debit type, or separate debit and credit columns. Description and category are optional.</p><a href="/api/template" download>Download CSV template</a></div>
+      <div id="import-error" class="notice hidden" role="alert"></div>
+      <div class="dialog-footer"><button type="button" class="button secondary" data-close="import-dialog">Cancel</button><button type="submit" class="button primary" id="submit-import">Import & review</button></div>
+    </form>
+  </dialog>
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <div class="dialog-heading"><h2 id="method-title">Evidence before conclusions.</h2><button class="icon-button" data-close="method-dialog" aria-label="Close methodology"><span data-icon="close"></span></button></div>
+    <div class="prose"><p>CreditLens normalizes your CSV once, then derives totals, observed monthly cash flow and review flags from those same records.</p><h3>Cash-flow review indicator</h3><p>A transparent heuristic: coverage (40%), positive-month share (35%) and inflow consistency (25%). It appears only with at least three consecutive observed months and both flow directions. It is not a validated credit rating.</p><h3>Flags are questions, not verdicts</h3><p>Potential duplicates share date, signed amount and description. Large-amount flags exceed Q3 + 3 × IQR within the same flow direction, using at least eight transactions. Stable recurring outflows across at least three months are shown separately, rather than flagged for size alone. Neither rule establishes fraud or verifies a transaction.</p><h3>Coverage has limits</h3><p>Missing months are not filled with zero. First and last months may be partial. Recorded inflows and outflows are not accounting revenue, expenses, profit or balance-sheet liquidity.</p><h3>Your records</h3><p>Normalized records are isolated by an HttpOnly workspace cookie and expire after 24 hours. No raw upload is retained by the application. The optional Gemini commentary shares aggregate statistics only, after your confirmation. No bank connections or automatic company lookups run.</p></div>
+    <button class="button primary" data-close="method-dialog">Back to workspace</button>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><div class="dialog-heading"><h2 id="delete-title">Delete this statement?</h2></div><p>This removes its normalized records and report from this workspace.</p><div class="dialog-footer"><button class="button secondary" data-close="delete-dialog">Keep statement</button><button class="button danger" id="confirm-delete">Delete statement</button></div></dialog>
+</body>
+</html>
