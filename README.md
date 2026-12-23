@@ -1,24 +1,37 @@
 # CreditLens
 
-A local-first workspace for reviewing business transaction statements. Import one CSV, explore cash flow, trace unusual entries, compare statements and export the evidence behind the review.
+CreditLens helps small businesses and bookkeepers review cash flow from a transaction CSV. See where money went, check unusual entries against the original rows, and compare monthly results across statements.
 
-[Try the public demo](https://creditlens-india.vercel.app/) with **Try sample**. Use synthetic data only. Demo storage is temporary and uploads are limited to 4 MB.
+**[Open the live demo](https://creditlens-india.vercel.app/)** and select **Try sample**. Start in **Cash flow** to find a month with higher spending, then open **Transactions** to inspect individual payments.
+
+Use synthetic data only on the public demo. Its storage is temporary. [Run CreditLens locally](#run-locally) to review your own statements.
 
 ![CreditLens sample workspace](docs/screenshots/overview.jpg)
 
-[Run locally](#run-locally) · [CSV format and example](#import-format) · [Analysis methodology](#methodology) · [Verification report](docs/VERIFICATION.md)
+## What you can do
 
-## Explore the workspace
+| Your question | Where to look | What to check |
+| --- | --- | --- |
+| Why did the cash balance change? | Overview and Cash flow | Compare monthly inflows, outflows and net movement. Look for recurring costs such as rent. |
+| Did we pay a supplier twice? | Review queue | Trace possible duplicates and unusually large payments to their CSV rows. Verify each flag against an invoice or receipt. |
+| Which payments went to one vendor? | Transactions | Search descriptions, filter by direction or review status, and export matching rows as CSV. |
+| Did cash flow improve this quarter? | Compare statements | Import two periods in the same currency. Compare averages per observed month and check for overlapping dates or partial months. |
+| How would a loan payment affect cash flow? | Repayment scenario | Enter the principal, annual rate and term. Compare the estimated fixed monthly payment and total interest with past cash flow. |
+| How can I share the review? | Statement library and reports | Reopen a statement, print the report or download the full analysis as JSON. Delete the statement when finished. |
 
-- **One statement, consistent calculations:** signed amounts, typed credit/debit amounts, or separate debit/credit columns; decimal totals and explicit date order.
-- **Cash-flow overview:** inflow, outflow, net movement, monthly table/chart, supplied categories and recurring outflows.
-- **Explainable review:** component-level cash-flow indicator, missing-data limits, duplicate candidates and robust magnitude flags linked to source CSV records.
-- **Transaction explorer:** text search, flow and flagged filters, pagination and safe CSV export.
-- **Statement library:** workspace isolation, 24-hour expiry, individual deletion and reopening.
-- **Comparison:** monthly averages across two imported statements, with currency and overlap checks.
-- **Repayment illustration:** fixed-rate monthly payments, total interest and comparison with observed monthly net cash flow.
-- **Reports:** full JSON download and browser print output.
-- **Optional AI commentary:** explicit consent; only aggregate statistics are sent to Gemini. Core features need no API key.
+## Key details
+
+- **Input** — UTF-8 CSV with up to 20,000 rows. The public demo allows 4 MB and the local app allows 5 MB. [See CSV examples](#import-format).
+- **Currencies** — INR, USD, EUR and GBP. Each statement uses one currency. CreditLens does no currency conversion.
+- **Storage** — Each local workspace holds up to 20 statements for 24 hours. Demo records can disappear sooner.
+- **Analysis** — The [cash-flow indicator](#methodology) combines coverage, positive months and inflow consistency. It cannot determine creditworthiness or confirm fraud.
+- **API keys** — Core features work without a key. [Optional Gemini commentary](#storage-and-optional-ai) requires a key and your consent to share aggregate statistics.
+
+### Does CreditLens analyze stocks?
+
+Open the [Stock analyzer](https://creditlens-india.vercel.app/#stocks), enter a ticker such as AAPL and select **Analyze stock**. The analyzer requests the latest 60 one-minute bars from Twelve Data. Check the UTC timestamps, price range and percentage change across the displayed window. Results are cached for up to one minute per server instance. Market hours and plan coverage affect availability.
+
+For local use set `TWELVE_DATA_API_KEY` on the server. Set `GEMINI_API_KEY` for automatic stock commentary. Gemini receives the ticker, exchange, currency and summary statistics from the displayed price window. Statement commentary still requires consent. Each server instance allows five Gemini requests per minute and reuses recent stock summaries for identical snapshots. Stock lookups are public and limited to eight upstream calls per minute per instance. Confirm public display rights before hosting. Keep credentials out of source control.
 
 ## Run locally
 
@@ -46,7 +59,7 @@ For the exact dependency versions used during verification, install `requirement
 
 ## Import format
 
-UTF-8 CSV, up to 5 MB and 20,000 data records, with total absolute movement at most 1 trillion currency units for cent-level output precision. Choose the statement currency and date order before import. ISO dates are unambiguous.
+UTF-8 CSV, up to 5 MB locally or 4 MB on the public demo, with up to 20,000 data records, with total absolute movement at most 1 trillion currency units for cent-level output precision. Choose the statement currency and date order before import. ISO dates are unambiguous.
 
 ```csv
 date,description,amount,type,category
